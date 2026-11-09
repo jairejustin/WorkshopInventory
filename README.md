@@ -1,9 +1,10 @@
+# STRUCTURE
 ```
 WorkshopInventory/
 ├── README.md
 ├── .gitignore
 └── src/
-    ├── model/
+    ├── model/   (package `model`)
     │   ├── Product.java (abstract class)
     │   ├── Microcontroller.java
     │   ├── Actuator.java
@@ -17,9 +18,9 @@ WorkshopInventory/
     └── Main.java
 ```
 
-# Checklist
+# Checklist:
 
-## Rules
+## Rules (from final project document)
 - JDK only, no external libs
 - no instanceof / getClass() / category checks in logic or ui
 - all fields private, bad values rejected, stock never below 0
@@ -28,27 +29,22 @@ WorkshopInventory/
 - Fresh clone from github repo must compile with no setup beyond JDK
 - only submit code you can explain
 
-## Status
-- [x] Product abstract class + validation (models done mostly)
-- [x] 4 subclasses (Microcontroller, Actuator, Sensor, PrototypingPart)
-- [x] Main.java is just a temp manual test, not the real launcher
-- [ ] heads up: one more abstract method coming (update special field from a String), existing names stay the same
+## Models
+- [x] Product (abstract): id, name, unitPrice, quantity, reorderLevel, with validation
+- [x] Product shared behaviour: inventory value, low stock check, `addStock` / `removeStock`
+- [x] Microcontroller: wireless support (fixed set) + operating voltage
+- [x] Actuator: operating voltage
+- [x] Sensor: interface type (fixed set)
+- [x] PrototypingPart: pack size
+- [x] Category-specific restock suggestion in all 4 subclasses
+- [x] Set special field from text (`setSpecialFieldFromText`) in all 4 subclasses
+- [x] StockTransaction: type, product id, quantity, sequence, timestamp, getters only
+- [x] All fields private, bad values rejected, stock never below 0
+- [x] Design decisions made (see Model contract): price 0 allowed, IDs case-insensitive, fixed option sets
+- [x] Main.java: temp model test with real checks
 
-## Models fixes
-- [ ] add abstract method to set special field from text, implement in all 4 subclasses
-- [ ] Actuator voltage accepts NaN, add isNaN/isInfinite check
-- [ ] Actuator restock returns 0 if reorder level is 0
-- [ ] Actuator handling note is still "IDK"
-- [ ] Microcontroller label says "wifi mode", rename it
-- [ ] make setters called in Product constructor final
-- [ ] decide: price 0 ok? IDs case-sensitive? wireless free text or fixed set?
-- [ ] Main prints PASSED without checking values, fix it
-- [ ] typo in fields.md ("Both"d)
-- [ ] update ModelTests to match models package + method names
-
-## StockTransaction + Inventory
-- [ ] StockTransaction (type, product id, qty, timestamp/sequence, getters only)
-- [ ] Inventory holds one list of Product + transaction list
+## Inventory
+- [ ] Inventory holds one list of Product + transaction list (persistent by file, kahit csv file)
 - [ ] add product, reject duplicate ids, handle full if fixed array
 - [ ] find by id
 - [ ] search by name (partial, case-insensitive)
@@ -89,7 +85,7 @@ WorkshopInventory/
 - [ ] fresh clone, compile, run with only a JDK
 
 ## Deliverables
-- [ ] public github repo
+- [x] public github repo
 - [ ] GroupName_Documentation.pdf (repo link visible + contribution statement)
 - [ ] GroupName_ClassDiagram.png/pdf
 - [ ] GroupName_Presentation.pdf/pptx

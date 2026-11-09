@@ -29,7 +29,6 @@ All model errors are `IllegalArgumentException` with a readable message. A rejec
 # Subclasses
 
 ## Microcontroller
-**Category:** `Microcontroller`
 
 ### Fields
 * **wirelessSupport (special field):** Fixed set: `WiFi`, `Bluetooth`, `Both`, `None`. Case-insensitive input, stored in canonical form.
@@ -47,7 +46,6 @@ All model errors are `IllegalArgumentException` with a readable message. A rejec
 | `suggestRestockQuantity()` | `reorderLevel + 5` |
 
 ## Actuator
-**Category:** `Actuator`
 
 ### Fields
 * **operatingVoltage (special field):** Voltage needed to run the motor/relay. Finite number > 0.
@@ -62,7 +60,6 @@ All model errors are `IllegalArgumentException` with a readable message. A rejec
 | `suggestRestockQuantity()` | `max(reorderLevel * 2, 10)`, so a reorder level of 0 doesn't suggest 0 |
 
 ## Sensor
-**Category:** `Sensor`
 
 ### Fields
 * **interfaceType (special field):** Fixed set: `I2C`, `SPI`, `UART`, `Analog`, `Digital`. Case-insensitive input, stored in canonical form.
@@ -78,7 +75,6 @@ All model errors are `IllegalArgumentException` with a readable message. A rejec
 | `suggestRestockQuantity()` | `reorderLevel + 10` |
 
 ## PrototypingPart
-**Category:** `Prototyping Part`
 
 ### Fields
 * **packSize (special field):** Number of pieces in one inventory unit (>= 1).
