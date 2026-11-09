@@ -14,7 +14,7 @@ public class PrototypingPart extends Product {
         return packSize;
     }
 
-    public void setPackSize(int packSize) {
+    public final void setPackSize(int packSize) {
         if (packSize < 1) {
             throw new IllegalArgumentException("Pack size must be at least 1.");
         }
@@ -37,12 +37,23 @@ public class PrototypingPart extends Product {
     }
 
     @Override
-    public int suggestRestockQuantity() {
-        return 50;
+    public void setSpecialFieldFromText(String text) {
+        if (text == null || text.trim().isEmpty()) {
+            throw new IllegalArgumentException("Pack size cannot be blank.");
+        }
+        String cleaned = text.trim();
+        if (cleaned.toLowerCase().endsWith("pcs")) {
+            cleaned = cleaned.substring(0, cleaned.length() - 3).trim();
+        }
+        try {
+            setPackSize(Integer.parseInt(cleaned));
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Pack size must be a whole number (e.g. 40 or 40 pcs).");
+        }
     }
 
     @Override
-    public String getHandlingNote() {
-        return "Standard handling. Keep dry to prevent oxidation on contacts.";
+    public int suggestRestockQuantity() {
+        return 50;
     }
 }

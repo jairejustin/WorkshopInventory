@@ -1,6 +1,10 @@
 package models;
 
+import java.util.List;
+
 public class Sensor extends Product {
+
+    private static final List<String> INTERFACE_OPTIONS = List.of("I2C", "SPI", "UART", "Analog", "Digital");
 
     private String interfaceType;
 
@@ -10,15 +14,27 @@ public class Sensor extends Product {
         setInterfaceType(interfaceType);
     }
 
+    public static List<String> getAllowedInterfaceOptions() {
+        return INTERFACE_OPTIONS;
+    }
+
     public String getInterfaceType() {
         return interfaceType;
     }
 
-    public void setInterfaceType(String interfaceType) {
+    public final void setInterfaceType(String interfaceType) {
         if (interfaceType == null || interfaceType.trim().isEmpty()) {
             throw new IllegalArgumentException("Interface type cannot be blank.");
         }
-        this.interfaceType = interfaceType.trim();
+        String input = interfaceType.trim();
+        for (String option : INTERFACE_OPTIONS) {
+            if (option.equalsIgnoreCase(input)) {
+                this.interfaceType = option;
+                return;
+            }
+        }
+        throw new IllegalArgumentException(
+                "Interface type must be one of: " + String.join(", ", INTERFACE_OPTIONS) + ".");
     }
 
     @Override
@@ -37,12 +53,12 @@ public class Sensor extends Product {
     }
 
     @Override
-    public int suggestRestockQuantity() {
-        return getReorderLevel() + 10;
+    public void setSpecialFieldFromText(String text) {
+        setInterfaceType(text);
     }
 
     @Override
-    public String getHandlingNote() {
-        return "Sensitive to physical shock and moisture.";
+    public int suggestRestockQuantity() {
+        return getReorderLevel() + 10;
     }
 }
