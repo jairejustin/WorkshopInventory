@@ -4,7 +4,6 @@ import java.util.Locale;
 
 /**
  * Base class for everything stocked in the workshop.
- *
  * Decisions:
  *  - IDs are trimmed and stored UPPERCASE, so "mcu-001" and "MCU-001" are the same product.
  *  - The ID never changes after creation.
@@ -24,6 +23,7 @@ public abstract class Product {
             throw new IllegalArgumentException("ID cannot be null or empty.");
         }
         this.id = id.trim().toUpperCase(Locale.ROOT);
+
         setName(name);
         setUnitPrice(unitPrice);
         setQuantity(quantity);
@@ -96,10 +96,24 @@ public abstract class Product {
     public abstract String getCategory();
     public abstract String getSpecialFieldLabel();
     public abstract String getSpecialFieldValue();
-
     public abstract void setSpecialFieldFromText(String text);
-
     public abstract int suggestRestockQuantity();
+    
+    public boolean hasExtraField() {
+        return false;
+    }
+
+    public String getExtraFieldLabel() {
+        return null;
+    }
+
+    public String getExtraFieldValue() {
+        return null;
+    }
+
+    public void setExtraFieldFromText(String text) {
+        // Do nothing by default
+    }
 
     @Override
     public String toString() {

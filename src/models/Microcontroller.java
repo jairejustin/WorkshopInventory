@@ -1,10 +1,10 @@
 package models;
 
-import java.util.List;
+import java.util.Arrays;
 
 public class Microcontroller extends Product {
 
-    private static final List<String> WIRELESS_OPTIONS = List.of("WiFi", "Bluetooth", "Both", "None");
+    private static final String[] WIRELESS_OPTIONS = {"WiFi", "Bluetooth", "Both", "None"};
 
     private String wirelessSupport;
     private double operatingVoltage;
@@ -16,8 +16,8 @@ public class Microcontroller extends Product {
         setOperatingVoltage(operatingVoltage);
     }
 
-    public static List<String> getAllowedWirelessOptions() {
-        return WIRELESS_OPTIONS;
+    public static String[] getAllowedWirelessOptions() {
+        return Arrays.copyOf(WIRELESS_OPTIONS, WIRELESS_OPTIONS.length);
     }
 
     public String getWirelessSupport() {
@@ -68,6 +68,37 @@ public class Microcontroller extends Product {
     @Override
     public void setSpecialFieldFromText(String text) {
         setWirelessSupport(text);
+    }
+
+    @Override
+    public boolean hasExtraField() {
+        return true;
+    }
+
+    @Override
+    public String getExtraFieldLabel() {
+        return "voltage";
+    }
+
+    @Override
+    public String getExtraFieldValue() {
+        return getOperatingVoltage() + "V";
+    }
+
+    @Override
+    public void setExtraFieldFromText(String text) {
+        if (text == null || text.trim().isEmpty()) {
+            throw new IllegalArgumentException("Operating voltage cannot be blank.");
+        }
+        String cleaned = text.trim();
+        if (cleaned.toLowerCase().endsWith("v")) {
+            cleaned = cleaned.substring(0, cleaned.length() - 1).trim();
+        }
+        try {
+            setOperatingVoltage(Double.parseDouble(cleaned));
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Operating voltage must be a number (e.g. 5 or 3.3V).");
+        }
     }
 
     @Override

@@ -25,6 +25,10 @@ All model errors are `IllegalArgumentException` with a readable message. A rejec
 | `getSpecialFieldValue()` *(abstract)* | Value of the category-specific field, for display |
 | `setSpecialFieldFromText(String)` *(abstract)* | Parses typed text into the category-specific field (used by the update flow) |
 | `suggestRestockQuantity()` *(abstract)* | Suggested reorder amount |
+| `hasExtraField()` | Returns `false` by default |
+| `getExtraFieldLabel()` | Returns `null` by default |
+| `getExtraFieldValue()` | Returns `null` by default |
+| `setExtraFieldFromText(String)` | Does nothing by default |
 
 # Subclasses
 
@@ -44,6 +48,10 @@ All model errors are `IllegalArgumentException` with a readable message. A rejec
 | `getSpecialFieldValue()` | The wireless support, e.g. `"WiFi"` |
 | `setSpecialFieldFromText(String)` | Same as `setWirelessSupport` |
 | `suggestRestockQuantity()` | `reorderLevel + 5` |
+| `hasExtraField()` | Returns `true` |
+| `getExtraFieldLabel()` | `"voltage"` |
+| `getExtraFieldValue()` | e.g. `"5.0V"` |
+| `setExtraFieldFromText(String)` | Parses text (e.g., `"5"`, `"3.3V"`) and sets voltage |
 
 ## Actuator
 

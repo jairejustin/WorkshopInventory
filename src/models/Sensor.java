@@ -1,10 +1,10 @@
 package models;
 
-import java.util.List;
+import java.util.Arrays;
 
 public class Sensor extends Product {
 
-    private static final List<String> INTERFACE_OPTIONS = List.of("I2C", "SPI", "UART", "Analog", "Digital");
+    private static final String[] INTERFACE_OPTIONS = {"I2C", "SPI", "UART", "Analog", "Digital"};
 
     private String interfaceType;
 
@@ -14,8 +14,8 @@ public class Sensor extends Product {
         setInterfaceType(interfaceType);
     }
 
-    public static List<String> getAllowedInterfaceOptions() {
-        return INTERFACE_OPTIONS;
+    public static String[] getAllowedInterfaceOptions() {
+        return Arrays.copyOf(INTERFACE_OPTIONS, INTERFACE_OPTIONS.length);
     }
 
     public String getInterfaceType() {
