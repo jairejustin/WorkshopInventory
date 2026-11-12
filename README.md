@@ -4,18 +4,19 @@ WorkshopInventory/
 ├── README.md
 ├── .gitignore
 └── src/
-    ├── model/   (package `model`)
+    ├── models/   (package `models`)
     │   ├── Product.java (abstract class)
     │   ├── Microcontroller.java
     │   ├── Actuator.java
     │   ├── Sensor.java
     │   ├── PrototypingPart.java
-    │   └── StockTransaction.java
+    │   ├── StockTransaction.java
+    │   └── classes.md
     ├── logic/
     │   ├── Inventory.java
     │   ├── ProductFactory.java
     │   └── SampleData.java
-    └── Main.java
+    └── Main.java (for testing muna)
 ```
 
 # Checklist:
@@ -45,22 +46,22 @@ WorkshopInventory/
 
 ## Inventory
 - [ ] Inventory holds one list of Product + transaction list (persistent by file, kahit csv file)
-- [ ] add product, reject duplicate ids, handle full if fixed array
-- [ ] find by id
+- [x] add product, reject duplicate ids, handle full if fixed array
+- [x] find by id
 - [ ] search by name (partial, case-insensitive)
-- [ ] update product
+- [x] update product
 - [ ] delete product, no gaps/nulls
-- [ ] stock in
-- [ ] stock out, refuse if more than available
+- [x] stock in
+- [x] stock out, refuse if more than available
 - [ ] low stock list + warning right after a stock out that triggers it
-- [ ] sort by name / price / quantity, asc + desc
+- [x] sort by name / price / quantity, asc + desc
 - [ ] summary report (totals, count + value per category, low stock list)
-- [ ] every add/update/delete/stock in/stock out logs a transaction
+- [x] every add/update/delete/stock in/stock out logs a transaction
 - [ ] transaction history display
-- [ ] one recursive method we can explain
-- [ ] ProductFactory
+- [x] one recursive method we can explain // `sumValueFrom` method, sa Inventory.java
+- [x] ProductFactory
 - [ ] SampleData (8+ products, all categories)
-- [ ] Inventory prints nothing
+- [x] Inventory prints nothing
 
 ## Console UI
 - [ ] InputHelper (safe int / double / text, retry on bad input)
