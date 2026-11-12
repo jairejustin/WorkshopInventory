@@ -1,7 +1,7 @@
+import logic.*;
 import models.*;
 
 public class Main {
-
     private static int passed = 0;
     private static int failed = 0;
 
@@ -34,6 +34,7 @@ public class Main {
                     p.getId(), p.getName(), p.getCategory(), p.getSpecialFieldLabel(),
                     p.getSpecialFieldValue(), p.suggestRestockQuantity());
         }
+
         check("ID trimmed + uppercased", esp32.getId().equals("MCU-001"));
         check("wireless normalized to canonical form", esp32.getWirelessSupport().equals("WiFi"));
         check("inventory value = price * qty", esp32.getInventoryValue() == 350.0 * 12);
@@ -52,6 +53,7 @@ public class Main {
         expectReject("negative quantity", () -> servo.setQuantity(-1));
         expectReject("negative reorder level", () -> servo.setReorderLevel(-1));
         expectReject("blank id", () -> new PrototypingPart("  ", "X", 1, 1, 1, 1));
+
         esp32.setUnitPrice(0);
         check("price 0 is allowed", esp32.getUnitPrice() == 0);
         esp32.setUnitPrice(350.0);
@@ -125,6 +127,48 @@ public class Main {
                 && t.getTimestamp() != null);
         expectReject("transaction with null type", () -> new StockTransaction(null, "A", 0, 1));
         expectReject("transaction with blank id", () -> new StockTransaction(StockTransaction.Type.ADD, " ", 0, 1));
+
+        System.out.println("\n== ProductFactory ==");
+        Product factoryMcu = ProductFactory.create("microcontroller", "mcu-002", "Pico", 250, 5, 2, "Bluetooth", "5V");
+        check("create maps category & parses special/extra text",
+                factoryMcu.getCategory().equals("Microcontroller")
+                        && factoryMcu.getSpecialFieldValue().equals("Bluetooth")
+                        && ((Microcontroller) factoryMcu).getOperatingVoltage() == 5.0);
+
+        Product prototype = ProductFactory.createPrototype(" Sensor  ");
+        check("createPrototype ignores case/space and builds placeholder",
+                prototype.getId().equals("PROTOTYPE") && prototype.getSpecialFieldValue().equals("Analog"));
+
+        expectReject("create rejects unknown category",
+                () -> ProductFactory.create("Magic", "ID", "Name", 1, 1, 1, "A", "B"));
+        
+        expectReject("create throws on bad extra text",
+                () -> ProductFactory.create("Microcontroller", "ID", "Name", 1, 1, 1, "WiFi", "NotAVoltage"));
+
+        System.out.println("\n== Inventory ==");
+        Inventory inv = new Inventory(5);
+        inv.addProduct(esp32);
+        inv.addProduct(servo);
+        check("Inventory adds and finds by ID", inv.findById("MCU-001") == esp32);
+        
+        expectReject("Inventory rejects duplicate ID",
+                () -> inv.addProduct(new Microcontroller(" mcu-001 ", "Copy", 1, 1, 1, "WiFi", 3.3)));
+        
+        inv.updateProduct("MCU-001", "ESP32 v2", 400.0, 5, "Both", "3.3V");
+        check("Inventory updates product fields",
+                esp32.getName().equals("ESP32 v2") && esp32.getUnitPrice() == 400.0 && esp32.getSpecialFieldValue().equals("Both"));
+        
+        inv.stockIn("ACT-001", 10);
+        check("Inventory stockIn updates qty", servo.getQuantity() == 10);
+        
+        boolean low = inv.stockOut("ACT-001", 8);
+        check("Inventory stockOut returns low stock status", servo.getQuantity() == 2 && low == true);
+        
+        StockTransaction[] history = inv.getHistory();
+        check("Inventory logs history sequentially",
+                history.length == 4 && history[history.length - 1].getType() == StockTransaction.Type.STOCK_OUT);
+        
+        check("Inventory sorting logic", inv.getSorted(Inventory.SORT_NAME, true)[0].getId().equals("ACT-001"));
 
         System.out.println("\n" + passed + " passed, " + failed + " failed");
         if (failed > 0) System.exit(1);
