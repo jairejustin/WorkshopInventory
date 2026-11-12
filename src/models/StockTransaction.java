@@ -3,8 +3,10 @@ package models;
 import java.time.LocalDateTime;
 
 public class StockTransaction {
-
-    public enum Type { ADD, UPDATE, DELETE, STOCK_IN, STOCK_OUT }
+    
+    public enum Type {
+        ADD, UPDATE, DELETE, STOCK_IN, STOCK_OUT
+    }
 
     private final Type type;
     private final String productId;
@@ -22,6 +24,7 @@ public class StockTransaction {
         if (quantity < 0) {
             throw new IllegalArgumentException("Transaction quantity cannot be negative.");
         }
+        
         this.type = type;
         this.productId = productId.trim();
         this.quantity = quantity;
