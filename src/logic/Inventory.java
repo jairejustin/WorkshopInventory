@@ -9,7 +9,7 @@ public class Inventory {
     public static final String SORT_PRICE = "PRICE";
     public static final String SORT_QUANTITY = "QUANTITY";
 
-    private static final int DEFAULT_CAPACITY = 100;
+    public static final int DEFAULT_CAPACITY = 100;
     private static final int START_HISTORY_SIZE = 50;
 
     private Product[] products;
@@ -199,6 +199,19 @@ public class Inventory {
         return Arrays.copyOf(transactions, transactionCount);
     }
 
+    public String getHistoryReport() {
+        String nl = System.lineSeparator();
+        StringBuilder sb = new StringBuilder();
+        sb.append("=== TRANSACTION HISTORY (").append(transactionCount).append(") ===").append(nl);
+        if (transactionCount == 0) {
+            sb.append("  (no transactions yet)").append(nl);
+        }
+        for (int i = 0; i < transactionCount; i++) {
+            sb.append("  ").append(transactions[i]).append(nl);
+        }
+        return sb.toString();
+    }
+
     public double getTotalValue() {
         return sumValueFrom(0);
     }
@@ -280,6 +293,11 @@ public class Inventory {
     }
 
     private void log(StockTransaction.Type type, String productId, int quantity) {
+        saveTransaction(new StockTransaction(type, productId, quantity, nextSequence));
+        nextSequence++;
+    }
+
+    private void saveTransaction(StockTransaction t) {
         if (transactionCount == transactions.length) {
             StockTransaction[] bigger = new StockTransaction[transactions.length * 2];
             for (int i = 0; i < transactionCount; i++) {
@@ -287,8 +305,32 @@ public class Inventory {
             }
             transactions = bigger;
         }
-        transactions[transactionCount] = new StockTransaction(type, productId, quantity, nextSequence);
+        transactions[transactionCount] = t;
         transactionCount++;
-        nextSequence++;
+    }
+
+
+    void restoreProduct(Product product) {
+        if (product == null) {
+            throw new IllegalArgumentException("Product cannot be null.");
+        }
+        if (findById(product.getId()) != null) {
+            throw new IllegalArgumentException("Duplicate product ID in file: " + product.getId() + ".");
+        }
+        if (productCount == products.length) {
+            throw new IllegalArgumentException("Inventory is full (" + products.length + " products maximum).");
+        }
+        products[productCount] = product;
+        productCount++;
+    }
+
+    void restoreTransaction(StockTransaction t) {
+        if (t == null) {
+            throw new IllegalArgumentException("Transaction cannot be null.");
+        }
+        saveTransaction(t);
+        if (t.getSequence() >= nextSequence) {
+            nextSequence = t.getSequence() + 1;
+        }
     }
 }
