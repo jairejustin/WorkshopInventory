@@ -1,3 +1,6 @@
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import logic.*;
 import models.*;
 
@@ -21,7 +24,7 @@ public class Main {
         }
     }
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws IOException {
         Microcontroller esp32 = new Microcontroller("mcu-001", "ESP32 DevKit", 350.0, 12, 5, "wifi", 3.3);
         Actuator servo = new Actuator("ACT-001", "SG90 Servo", 65.0, 40, 10, 5.0);
         Sensor ultrasonic = new Sensor("SNS-001", "HC-SR04", 85.0, 25, 8, "Digital");
@@ -141,7 +144,7 @@ public class Main {
 
         expectReject("create rejects unknown category",
                 () -> ProductFactory.create("Magic", "ID", "Name", 1, 1, 1, "A", "B"));
-        
+
         expectReject("create throws on bad extra text",
                 () -> ProductFactory.create("Microcontroller", "ID", "Name", 1, 1, 1, "WiFi", "NotAVoltage"));
 
@@ -150,25 +153,136 @@ public class Main {
         inv.addProduct(esp32);
         inv.addProduct(servo);
         check("Inventory adds and finds by ID", inv.findById("MCU-001") == esp32);
-        
+
         expectReject("Inventory rejects duplicate ID",
                 () -> inv.addProduct(new Microcontroller(" mcu-001 ", "Copy", 1, 1, 1, "WiFi", 3.3)));
-        
+
         inv.updateProduct("MCU-001", "ESP32 v2", 400.0, 5, "Both", "3.3V");
         check("Inventory updates product fields",
                 esp32.getName().equals("ESP32 v2") && esp32.getUnitPrice() == 400.0 && esp32.getSpecialFieldValue().equals("Both"));
-        
+
         inv.stockIn("ACT-001", 10);
         check("Inventory stockIn updates qty", servo.getQuantity() == 10);
-        
+
         boolean low = inv.stockOut("ACT-001", 8);
         check("Inventory stockOut returns low stock status", servo.getQuantity() == 2 && low == true);
-        
+
         StockTransaction[] history = inv.getHistory();
         check("Inventory logs history sequentially",
-                history.length == 4 && history[history.length - 1].getType() == StockTransaction.Type.STOCK_OUT);
-        
-        check("Inventory sorting logic", inv.getSorted(Inventory.SORT_NAME, true)[0].getId().equals("ACT-001"));
+                history.length == 5 && history[history.length - 1].getType() == StockTransaction.Type.STOCK_OUT);
+
+        check("Inventory sorting logic (renamed ESP32 v2 sorts before SG90 Servo)",
+                inv.getSorted(Inventory.SORT_NAME, true)[0].getId().equals("MCU-001"));
+        check("Inventory sorting descending", inv.getSorted(Inventory.SORT_NAME, false)[0].getId().equals("ACT-001"));
+        expectReject("Inventory rejects bad sort key", () -> inv.getSorted("COLOR", true));
+
+        System.out.println("\n== Search, summary, history report ==");
+        check("search partial", inv.searchByName("esp").length == 1);
+        check("search mixed case", inv.searchByName("  sErVo ").length == 1);
+        check("search no results", inv.searchByName("zzz").length == 0);
+        expectReject("search blank", () -> inv.searchByName("   "));
+        check("low stock list has servo only", inv.getLowStock().length == 1 && inv.getLowStock()[0] == servo);
+        String summary = inv.getSummaryReport();
+        check("summary has totals + empty categories",
+                summary.contains("Total products : 2") && summary.contains("Sensor") && summary.contains("Low stock (1)"));
+        String historyText = inv.getHistoryReport();
+        check("history report lists every transaction",
+                historyText.contains("HISTORY (5)") && historyText.contains("STOCK_OUT") && historyText.contains("#5"));
+        check("empty inventory history report", new Inventory().getHistoryReport().contains("no transactions yet"));
+
+        System.out.println("\n== InventoryStorage (CSV) ==");
+        Path tmp = Files.createTempFile("workshop-inventory", ".csv");
+        try {
+            InventoryStorage.save(inv, tmp.toString());
+            check("save creates file", InventoryStorage.exists(tmp.toString()));
+            Inventory loaded = InventoryStorage.load(tmp.toString());
+            check("load restores products",
+                    loaded.getAll().length == 2 && loaded.findById("MCU-001").getName().equals("ESP32 v2")
+                            && loaded.findById("MCU-001").getSpecialFieldValue().equals("Both")
+                            && loaded.findById("MCU-001").getExtraFieldValue().equals("3.3V")
+                            && loaded.findById("ACT-001").getQuantity() == 2);
+            check("load restores history", loaded.getHistory().length == 5
+                    && loaded.getHistory()[4].getType() == StockTransaction.Type.STOCK_OUT
+                    && loaded.getHistory()[4].getTimestamp().equals(inv.getHistory()[4].getTimestamp()));
+            loaded.stockIn("ACT-001", 1);
+            check("sequence continues after load", loaded.getHistory().length == 6
+                    && loaded.getHistory()[5].getSequence() == 6);
+
+            Inventory tricky = new Inventory();
+            tricky.addProduct(ProductFactory.create("Sensor", "S-1", "Gas, \"MQ-2\" sensor", 10, 1, 1, "Analog", ""));
+            InventoryStorage.save(tricky, tmp.toString());
+            check("names with commas/quotes survive",
+                    InventoryStorage.load(tmp.toString()).findById("S-1").getName().equals("Gas, \"MQ-2\" sensor"));
+
+            Files.write(tmp, "garbage".getBytes());
+            try {
+                InventoryStorage.load(tmp.toString());
+                failed++; System.out.println("FAILED: load rejects non-inventory file");
+            } catch (IOException e) {
+                passed++; System.out.println("PASSED: load rejects non-inventory file -> " + e.getMessage());
+            }
+            Files.write(tmp, "WORKSHOP_INVENTORY_V1\nP,Sensor,S-1,Bad,10,1,1,Telepathy,\n".getBytes());
+            try {
+                InventoryStorage.load(tmp.toString());
+                failed++; System.out.println("FAILED: load rejects bad value");
+            } catch (IOException e) {
+                passed++; System.out.println("PASSED: load rejects bad value -> " + e.getMessage());
+            }
+        } finally {
+            Files.deleteIfExists(tmp);
+        }
+        check("exists false for missing file", !InventoryStorage.exists("no-such-file.csv"));
+
+        System.out.println("\n== Delete ==");
+        inv.deleteProduct(" act-001 ");
+        check("delete removes + closes gap", inv.getAll().length == 1 && inv.findById("ACT-001") == null
+                && inv.getAll()[0] == esp32);
+        check("delete logged", inv.getHistory()[inv.getHistory().length - 1].getType() == StockTransaction.Type.DELETE);
+        expectReject("delete missing id", () -> inv.deleteProduct("NOPE"));
+        expectReject("delete from empty inventory", () -> new Inventory().deleteProduct("MCU-001"));
+
+        System.out.println("\n== SampleData (CSV seed) ==");
+        Inventory demo = SampleData.create();
+        int[] perCategory = new int[ProductFactory.getCategories().length];
+        String[] cats = ProductFactory.getCategories();
+        for (Product p : demo.getAll()) {
+            for (int c = 0; c < cats.length; c++) {
+                if (cats[c].equals(p.getCategory())) perCategory[c]++;
+            }
+        }
+        boolean everyCategory = true;
+        for (int n : perCategory) if (n == 0) everyCategory = false;
+        check("sample csv found", SampleData.sampleFileExists());
+        check("sample data has 8+ products", demo.getAll().length >= 8);
+        check("sample data covers every category", everyCategory);
+        check("sample data has low stock items", demo.getLowStock().length > 0);
+        check("sample data carries history", demo.getHistory().length >= demo.getAll().length);
+
+        Path dir = Files.createTempDirectory("workshop-test");
+        String savePath = dir.resolve("data").resolve("inventory.csv").toString();
+        try {
+            Inventory first = SampleData.loadOrSeed(savePath);
+            check("first run creates the save file (and folder) from the sample",
+                    InventoryStorage.exists(savePath) && first.getAll().length == demo.getAll().length);
+            first.stockIn("ACT-001", 7);
+            InventoryStorage.save(first, savePath);
+            Inventory second = SampleData.loadOrSeed(savePath);
+            check("later runs load the save file, not the sample", second.findById("ACT-001").getQuantity() == 47);
+
+            Files.write(java.nio.file.Paths.get(savePath), "garbage".getBytes());
+            try {
+                SampleData.loadOrSeed(savePath);
+                failed++; System.out.println("FAILED: corrupt save file is reported");
+            } catch (IOException e) {
+                passed++; System.out.println("PASSED: corrupt save file is reported -> " + e.getMessage());
+            }
+            check("corrupt save file is not overwritten",
+                    new String(Files.readAllBytes(java.nio.file.Paths.get(savePath))).equals("garbage"));
+        } finally {
+            Files.deleteIfExists(java.nio.file.Paths.get(savePath));
+            Files.deleteIfExists(dir.resolve("data"));
+            Files.deleteIfExists(dir);
+        }
 
         System.out.println("\n" + passed + " passed, " + failed + " failed");
         if (failed > 0) System.exit(1);
