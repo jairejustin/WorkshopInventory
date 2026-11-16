@@ -3,6 +3,9 @@
 WorkshopInventory/
 ├── README.md
 ├── .gitignore
+├── data/
+│   ├── sample_inventory.csv   (committed seed data)
+│   └── inventory.csv          (working save, created on first run, in .gitignore)
 └── src/
     ├── models/   (package `models`)
     │   ├── Product.java (abstract class)
@@ -15,8 +18,9 @@ WorkshopInventory/
     ├── logic/
     │   ├── Inventory.java
     │   ├── ProductFactory.java
+    │   ├── InventoryStorage.java
     │   └── SampleData.java
-    └── Main.java (for testing muna)
+    └── Main.java (temp model test)
 ```
 
 # Checklist:
@@ -45,22 +49,23 @@ WorkshopInventory/
 - [x] Main.java: temp model test with real checks
 
 ## Inventory
-- [ ] Inventory holds one list of Product + transaction list (persistent by file, kahit csv file)
+- [x] Inventory holds one array of Product + transaction array (in memory)
+- [x] persistence by file (csv) // `InventoryStorage.save` / `load`, `SampleData.loadOrSeed()`
 - [x] add product, reject duplicate ids, handle full if fixed array
 - [x] find by id
-- [ ] search by name (partial, case-insensitive)
+- [x] search by name (partial, case-insensitive)
 - [x] update product
-- [ ] delete product, no gaps/nulls
+- [x] delete product, no gaps/nulls
 - [x] stock in
 - [x] stock out, refuse if more than available
-- [ ] low stock list + warning right after a stock out that triggers it
+- [x] low stock list + stockOut returns low-stock flag (warning display is in Console UI)
 - [x] sort by name / price / quantity, asc + desc
-- [ ] summary report (totals, count + value per category, low stock list)
+- [x] summary report (totals, count + value per category, low stock list)
 - [x] every add/update/delete/stock in/stock out logs a transaction
-- [ ] transaction history display
+- [x] transaction history display // `Inventory.getHistoryReport()`, UI just prints it
 - [x] one recursive method we can explain // `sumValueFrom` method, sa Inventory.java
 - [x] ProductFactory
-- [ ] SampleData (8+ products, all categories)
+- [x] SampleData (8+ products, all categories) // data/sample_inventory.csv (12 products); `SampleData.loadOrSeed()` creates data/inventory.csv from it on first run, loads it after that
 - [x] Inventory prints nothing
 
 ## Console UI
@@ -70,6 +75,7 @@ WorkshopInventory/
 - [ ] view all in aligned table
 - [ ] search, update, delete with Y/N, stock in/out
 - [ ] low stock, sort, summary, history
+- [ ] show low-stock warning right after a stock out that triggers it
 - [ ] bad input = error + retry, never crash
 - [ ] InventoryApp has its own main
 
@@ -92,7 +98,7 @@ WorkshopInventory/
 - [ ] GroupName_Presentation.pdf/pptx
 
 ## Bonus
-- [ ] file persistence (+6)
+- [ ] file persistence (+6) // InventoryStorage done; still needs load on start / save on exit in InventoryApp
 - [ ] custom exceptions (+3)
 - [ ] interfaces (+3)
 - [ ] undo last transaction (+4)
