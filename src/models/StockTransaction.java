@@ -3,7 +3,7 @@ package models;
 import java.time.LocalDateTime;
 
 public class StockTransaction {
-    
+
     public enum Type {
         ADD, UPDATE, DELETE, STOCK_IN, STOCK_OUT
     }
@@ -15,6 +15,12 @@ public class StockTransaction {
     private final LocalDateTime timestamp;
 
     public StockTransaction(Type type, String productId, int quantity, int sequence) {
+        this(type, productId, quantity, sequence, LocalDateTime.now());
+    }
+
+    /** Used when loading saved history from a file, so the original time is kept. */
+    public StockTransaction(Type type, String productId, int quantity, int sequence,
+                            LocalDateTime timestamp) {
         if (type == null) {
             throw new IllegalArgumentException("Transaction type cannot be null.");
         }
@@ -24,12 +30,15 @@ public class StockTransaction {
         if (quantity < 0) {
             throw new IllegalArgumentException("Transaction quantity cannot be negative.");
         }
-        
+        if (timestamp == null) {
+            throw new IllegalArgumentException("Transaction timestamp cannot be null.");
+        }
+
         this.type = type;
         this.productId = productId.trim();
         this.quantity = quantity;
         this.sequence = sequence;
-        this.timestamp = LocalDateTime.now();
+        this.timestamp = timestamp;
     }
 
     public Type getType() { return type; }

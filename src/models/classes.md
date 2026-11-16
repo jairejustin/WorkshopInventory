@@ -110,6 +110,7 @@ Immutable record of one change. Getters only.
 ## Behaviors
 | Method | What it does |
 |---|---|
-| `new StockTransaction(type, productId, quantity, sequence)` | Validates and creates the record |
+| `new StockTransaction(type, productId, quantity, sequence)` | Validates and creates the record, timestamp = now |
+| `new StockTransaction(type, productId, quantity, sequence, timestamp)` | Same, but keeps a given timestamp (used when loading a saved file) |
 | `getType()`, `getProductId()`, `getQuantity()`, `getSequence()`, `getTimestamp()` | Getters |
 | `toString()` | One-line text for the history display |
