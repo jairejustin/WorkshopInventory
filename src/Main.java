@@ -144,7 +144,7 @@ public class Main {
 
         expectReject("create rejects unknown category",
                 () -> ProductFactory.create("Magic", "ID", "Name", 1, 1, 1, "A", "B"));
-
+        
         expectReject("create throws on bad extra text",
                 () -> ProductFactory.create("Microcontroller", "ID", "Name", 1, 1, 1, "WiFi", "NotAVoltage"));
 
@@ -153,24 +153,24 @@ public class Main {
         inv.addProduct(esp32);
         inv.addProduct(servo);
         check("Inventory adds and finds by ID", inv.findById("MCU-001") == esp32);
-
+        
         expectReject("Inventory rejects duplicate ID",
                 () -> inv.addProduct(new Microcontroller(" mcu-001 ", "Copy", 1, 1, 1, "WiFi", 3.3)));
-
+        
         inv.updateProduct("MCU-001", "ESP32 v2", 400.0, 5, "Both", "3.3V");
         check("Inventory updates product fields",
                 esp32.getName().equals("ESP32 v2") && esp32.getUnitPrice() == 400.0 && esp32.getSpecialFieldValue().equals("Both"));
-
+        
         inv.stockIn("ACT-001", 10);
         check("Inventory stockIn updates qty", servo.getQuantity() == 10);
-
+        
         boolean low = inv.stockOut("ACT-001", 8);
         check("Inventory stockOut returns low stock status", servo.getQuantity() == 2 && low == true);
-
+        
         StockTransaction[] history = inv.getHistory();
         check("Inventory logs history sequentially",
                 history.length == 5 && history[history.length - 1].getType() == StockTransaction.Type.STOCK_OUT);
-
+        
         check("Inventory sorting logic (renamed ESP32 v2 sorts before SG90 Servo)",
                 inv.getSorted(Inventory.SORT_NAME, true)[0].getId().equals("MCU-001"));
         check("Inventory sorting descending", inv.getSorted(Inventory.SORT_NAME, false)[0].getId().equals("ACT-001"));
@@ -232,6 +232,12 @@ public class Main {
             Files.deleteIfExists(tmp);
         }
         check("exists false for missing file", !InventoryStorage.exists("no-such-file.csv"));
+
+        Inventory tiny = new Inventory(1);
+        check("isFull false when empty", !tiny.isFull());
+        tiny.addProduct(new PrototypingPart("T-1", "Tiny", 1, 1, 1, 1));
+        check("isFull true at capacity", tiny.isFull());
+        expectReject("add to full inventory", () -> tiny.addProduct(new PrototypingPart("T-2", "Tiny 2", 1, 1, 1, 1)));
 
         System.out.println("\n== Delete ==");
         inv.deleteProduct(" act-001 ");

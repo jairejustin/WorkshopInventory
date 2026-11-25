@@ -51,6 +51,10 @@ public class Inventory {
         log(StockTransaction.Type.ADD, product.getId(), 0);
     }
 
+    public boolean isFull() {
+        return productCount == products.length;
+    }
+
     public Product findById(String id) {
         int index = indexOf(id);
         if (index == -1) {
@@ -308,8 +312,7 @@ public class Inventory {
         transactions[transactionCount] = t;
         transactionCount++;
     }
-
-
+    
     void restoreProduct(Product product) {
         if (product == null) {
             throw new IllegalArgumentException("Product cannot be null.");
