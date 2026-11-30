@@ -4,8 +4,8 @@ WorkshopInventory/
 ├── README.md
 ├── .gitignore
 ├── data/
-│   ├── sample_inventory.csv   (committed seed data)
-│   └── inventory.csv          (working save, created on first run, in .gitignore)
+│   ├── sample_inventory.csv   (seed data)
+│   └── inventory.csv          (working save)
 └── src/
     ├── models/   (package `models`)
     │   ├── Product.java (abstract class)
@@ -20,7 +20,22 @@ WorkshopInventory/
     │   ├── ProductFactory.java
     │   ├── InventoryStorage.java
     │   └── SampleData.java
-    └── Main.java (temp model test)
+    ├── ui/ 
+    │   ├── InputHelper.java
+    │   └── InventoryApp.java 
+    ├── Main.java
+    └── AllTests.java
+
+```
+# Build and Run:
+```
+cd src
+javac Main.java
+java Main.java
+
+// the tests
+javac AllTests.java
+java AllTests.java
 ```
 
 # Checklist:
@@ -69,27 +84,26 @@ WorkshopInventory/
 - [x] Inventory prints nothing
 
 ## Console UI
-- [ ] InputHelper (safe int / double / text, retry on bad input)
-- [ ] InventoryApp menu with do-while + switch
-- [ ] add product flow (pick category then details)
-- [ ] view all in aligned table
-- [ ] search, update, delete with Y/N, stock in/out
-- [ ] low stock, sort, summary, history
-- [ ] show low-stock warning right after a stock out that triggers it
-- [ ] bad input = error + retry, never crash
-- [ ] InventoryApp has its own main
+- [x] InputHelper (safe int / double / text, retry on bad input)
+- [x] InventoryApp menu with do-while + switch
+- [x] add product flow (pick category then details)
+- [x] view all in aligned table
+- [x] search, update, delete with Y/N, stock in/out
+- [x] low stock, sort, summary, history
+- [x] show low-stock warning right after a stock out that triggers it
+- [x] bad input = error + retry, never crash
+- [x] InventoryApp has its own main
 
-## Testing
-- [ ] letters, negatives, empty, whitespace, bad menu choice
-- [ ] duplicate id
-- [ ] full inventory (if fixed array)
-- [ ] delete from empty / delete missing id / non Y/N answer
-- [ ] stock out too big / exactly equal / triggers low stock
-- [ ] search no results / mixed case / partial
-- [ ] sort empty + one item
-- [ ] summary with empty category
-- [ ] history after every kind of change
-- [ ] fresh clone, compile, run with only a JDK
+## Manual Testing
+- [x] letters, negatives, empty, whitespace, bad menu choice
+- [x] duplicate id
+- [x] delete from empty / delete missing id / non Y/N answer
+- [x] stock out too big / exactly equal / triggers low stock
+- [x] search no results / mixed case / partial
+- [x] sort empty + one item
+- [x] summary with empty category
+- [x] history after every kind of change
+- [x] fresh clone, compile, run with only a JDK
 
 ## Deliverables
 - [x] public github repo
